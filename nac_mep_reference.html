@@ -1,0 +1,484 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary);line-height:1.6}
+.tabs{display:flex;gap:4px;padding:16px 20px 0;border-bottom:0.5px solid var(--color-border-tertiary);flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:6px 6px 0 0;border:0.5px solid transparent;cursor:pointer;font-size:13px;color:var(--color-text-secondary);background:transparent;transition:all .15s;user-select:none}
+.tab:hover{color:var(--color-text-primary);background:var(--color-background-secondary)}
+.tab.active{color:var(--color-text-primary);background:var(--color-background-primary);border-color:var(--color-border-tertiary);border-bottom-color:var(--color-background-primary);margin-bottom:-0.5px;font-weight:500}
+.panel{display:none;padding:20px}
+.panel.active{display:block}
+h2{font-size:15px;font-weight:500;margin-bottom:12px;color:var(--color-text-primary)}
+h3{font-size:13px;font-weight:500;margin:16px 0 8px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.05em}
+.search-bar{width:100%;padding:7px 12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);font-size:13px;background:var(--color-background-secondary);color:var(--color-text-primary);margin-bottom:14px}
+.search-bar:focus{outline:none;border-color:var(--color-border-primary)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:6px 10px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);font-weight:500;color:var(--color-text-secondary);white-space:nowrap}
+td{padding:6px 10px;border:0.5px solid var(--color-border-tertiary);vertical-align:top;color:var(--color-text-primary)}
+tr:hover td{background:var(--color-background-secondary)}
+code{font-family:var(--font-mono);font-size:11.5px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:3px;padding:1px 5px;color:var(--color-text-primary)}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-data{background:var(--color-background-info);color:var(--color-text-info)}
+.badge-res{background:var(--color-background-success);color:var(--color-text-success)}
+.badge-prep{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge-tensor{background:#EAF3DE;color:#3B6D11}
+.badge-sys{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.badge-math{background:#EEEDFE;color:#534AB7}
+.badge-model{background:#FAECE7;color:#993C1D}
+.badge-flow{background:#FBEAF0;color:#993556}
+.badge-io{background:#F1EFE8;color:#5F5E5A}
+.badge-ser{background:#FAF0E8;color:#854F0B}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px;margin-bottom:10px}
+.card-title{font-weight:500;font-size:13px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.card-body{font-size:12.5px;color:var(--color-text-secondary);line-height:1.55}
+.section-block{margin-bottom:18px}
+.section-label{font-size:11px;font-weight:500;color:var(--color-text-tertiary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.byte-row{display:flex;gap:3px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.byte{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:30px;border-radius:4px;font-family:var(--font-mono);font-size:11px;font-weight:500;border:0.5px solid transparent;padding:0 6px}
+.byte-fixed{background:#E6F1FB;color:#0C447C;border-color:#85B7EB}
+.byte-var{background:#EEEDFE;color:#3C3489;border-color:#AFA9EC}
+.byte-label{font-size:11px;color:var(--color-text-tertiary);margin:0 2px}
+.nac-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:600px){.nac-grid{grid-template-columns:1fr}}
+.section-row{display:flex;align-items:stretch;gap:0;margin-bottom:2px}
+.section-tag{font-family:var(--font-mono);font-size:12px;font-weight:500;width:52px;min-width:52px;display:flex;align-items:center;justify-content:center;border-radius:4px 0 0 4px;padding:6px 4px}
+.section-desc{flex:1;padding:6px 10px;background:var(--color-background-secondary);border-radius:0 4px 4px 0;font-size:12px;color:var(--color-text-secondary)}
+.section-desc strong{color:var(--color-text-primary);font-weight:500}
+.tag-mmap{background:#B5D4F4;color:#042C53}
+.tag-ops{background:#9FE1CB;color:#04342C}
+.tag-cmap{background:#D3D1C7;color:#2C2C2A}
+.tag-cnst{background:#FAC775;color:#412402}
+.tag-perm{background:#F4C0D1;color:#4B1528}
+.tag-data{background:#C0DD97;color:#173404}
+.tag-proc{background:#B5D4F4;color:#042C53}
+.tag-orch{background:#CECBF6;color:#26215C}
+.tag-trng{background:#F5C4B3;color:#4A1B0C}
+.tag-rsrc{background:#D3D1C7;color:#2C2C2A}
+.tag-arrs{background:#F0997B;color:#993C1D}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.filter-btn{padding:4px 10px;border-radius:20px;border:0.5px solid var(--color-border-secondary);font-size:12px;cursor:pointer;background:transparent;color:var(--color-text-secondary);transition:all .12s}
+.filter-btn:hover,.filter-btn.on{background:var(--color-background-secondary);color:var(--color-text-primary);border-color:var(--color-border-primary)}
+.empty{text-align:center;color:var(--color-text-tertiary);padding:24px;font-size:13px}
+.header-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.count-label{font-size:12px;color:var(--color-text-tertiary)}
+.sig-item{display:inline-flex;align-items:center;gap:2px;margin:2px}
+.sig-char{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:3px;font-family:var(--font-mono);font-size:12px;font-weight:600}
+.sig-T{background:#E6F1FB;color:#042C53}.sig-W{background:#9FE1CB;color:#04342C}.sig-B{background:#EEEDFE;color:#26215C}
+.sig-A{background:#FAC775;color:#412402}.sig-S{background:#C0DD97;color:#173404}.sig-i{background:#F4C0D1;color:#4B1528}
+.sig-f{background:#F0997B;color:#4A1B0C}.sig-b{background:#D3D1C7;color:#2C2C2A}.sig-s{background:#B5D4F4;color:#042C53}
+.sig-Q{background:#CECBF6;color:#26215C}.sig-K{background:#CECBF6;color:#26215C}.sig-V{background:#CECBF6;color:#26215C}
+.sig-M{background:#FAC775;color:#412402}.sig-P{background:#9FE1CB;color:#04342C}.sig-c{background:#F5C4B3;color:#4A1B0C}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.pill{padding:2px 8px;border-radius:12px;font-size:11.5px;border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary)}
+</style>
+
+<h2 class="sr-only" style="position:absolute;left:-9999px">NAC/MEP standard interactive reference — opcodes, file sections, and binary format</h2>
+
+<div class="tabs" id="tabs">
+  <div class="tab active" data-panel="opcodes">MEP Opcodes</div>
+  <div class="tab" data-panel="sections">NAC Sections</div>
+  <div class="tab" data-panel="abcd">ABCD Format</div>
+  <div class="tab" data-panel="header">File Header</div>
+  <div class="tab" data-panel="sigs">Signatures</div>
+  <div class="tab" data-panel="flow">Execution flow</div>
+</div>
+
+<!-- ===== OPCODES PANEL ===== -->
+<div class="panel active" id="panel-opcodes">
+  <div class="header-bar">
+    <input class="search-bar" id="opcode-search" placeholder="Search opcode, mnemonic, or description…" style="max-width:380px;margin:0">
+    <span class="count-label" id="op-count"></span>
+  </div>
+  <div class="filter-row" id="op-filters"></div>
+  <div id="op-table-wrap"></div>
+</div>
+
+<!-- ===== SECTIONS PANEL ===== -->
+<div class="panel" id="panel-sections">
+  <div class="nac-grid">
+    <div>
+      <h3>File layout</h3>
+      <div class="section-row"><div class="section-tag tag-ops" style="background:#E6F1FB;color:#042C53">Header</div><div class="section-desc"><strong>100 bytes fixed</strong> — magic, version, flags, I/O counts, 11 × uint64 offsets</div></div>
+      <div class="section-row" style="margin-top:4px"><div class="section-tag tag-mmap">MMAP</div><div class="section-desc"><strong>Memory map</strong> — coprocessor schedule (PRELOAD / SAVE / FREE / FORWARD)</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-ops">OPS</div><div class="section-desc"><strong>Forward graph</strong> — ABCD instructions for inference</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-cmap">CMAP</div><div class="section-desc"><strong>Canonical map</strong> — op ID → name string</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-cnst">CNST</div><div class="section-desc"><strong>Constants</strong> — scalars, strings, lists indexed by ID</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-perm">PERM</div><div class="section-desc"><strong>Signatures</strong> — sig ID → type string (e.g. <code>WBTi</code>)</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-data">DATA</div><div class="section-desc"><strong>Parameters</strong> — names, shapes, dtypes; optional internal weights</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-proc">PROC</div><div class="section-desc"><strong>Tokenizer</strong> — compiled TISA manifest</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-orch">ORCH</div><div class="section-desc"><strong>MEP plan</strong> — bytecode + constant pool for orchestration</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-trng">TRNG</div><div class="section-desc"><strong>Training graph</strong> — backward pass + SGD update (optional)</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-rsrc">RSRC</div><div class="section-desc"><strong>Resources</strong> — embedded vocab.json, merges.txt, etc.</div></div>
+      <div class="section-row" style="margin-top:2px"><div class="section-tag tag-arrs">ARRS</div><div class="section-desc"><strong>Arrays</strong> — standalone N-D arrays (replaces .npy); bridged via <code>RES_LOAD_ARRAY 0x14</code></div></div>
+    </div>
+    <div>
+      <h3>CNST type codes</h3>
+      <table>
+        <tr><th>Code</th><th>Type</th><th>Length field</th></tr>
+        <tr><td><code>0</code></td><td>null</td><td>ignored</td></tr>
+        <tr><td><code>1</code></td><td>bool</td><td>ignored</td></tr>
+        <tr><td><code>2</code></td><td>int64</td><td>bytes (=8)</td></tr>
+        <tr><td><code>3</code></td><td>float64</td><td>bytes (=8)</td></tr>
+        <tr><td><code>4</code></td><td>string</td><td>bytes (UTF-8)</td></tr>
+        <tr><td><code>5</code></td><td>list[int32]</td><td>element count</td></tr>
+        <tr><td><code>6</code></td><td>list[float32]</td><td>element count</td></tr>
+      </table>
+      <h3 style="margin-top:14px">Tensor dtype codes (DATA / ARRS)</h3>
+      <table>
+        <tr><th>Code</th><th>dtype</th><th>Code</th><th>dtype</th></tr>
+        <tr><td><code>0</code></td><td>float32</td><td><code>5</code></td><td>int64</td></tr>
+        <tr><td><code>1</code></td><td>float64</td><td><code>6</code></td><td>int16</td></tr>
+        <tr><td><code>2</code></td><td>float16</td><td><code>7</code></td><td>int8</td></tr>
+        <tr><td><code>3</code></td><td>bfloat16</td><td><code>8</code></td><td>uint8</td></tr>
+        <tr><td><code>4</code></td><td>int32</td><td><code>9</code></td><td>bool</td></tr>
+      </table>
+      <h3 style="margin-top:14px">MMAP action codes</h3>
+      <table>
+        <tr><th>Code</th><th>Action</th><th>Target</th></tr>
+        <tr><td><code>10</code></td><td>SAVE_RESULT</td><td>current instr (multi-consumer)</td></tr>
+        <tr><td><code>20</code></td><td>FREE</td><td>prev instr (last-use GC)</td></tr>
+        <tr><td><code>30</code></td><td>FORWARD</td><td>next consumer (pipeline)</td></tr>
+        <tr><td><code>40</code></td><td>PRELOAD</td><td>&lt;INPUT B=1&gt; (async prefetch)</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===== ABCD PANEL ===== -->
+<div class="panel" id="panel-abcd">
+  <div class="nac-grid">
+    <div>
+      <h3>OPS instruction encoding</h3>
+      <div class="card">
+        <div class="card-title">Field A — operation ID (1 byte)</div>
+        <div class="card-body">
+          <code>A &lt; 10</code> → special/system op (<code>&lt;INPUT&gt;</code>, <code>&lt;OUTPUT&gt;</code>, …) with unique C/D structure.<br>
+          <code>A ≥ 10</code> → regular computational op; B is the signature ID from PERM.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Field B — signature ID / subtype (1 byte)</div>
+        <div class="card-body">
+          Regular ops: index into PERM → signature string (e.g. <code>"WBTi"</code>).<br>
+          Special ops: discriminator (e.g. <code>B=1</code> on <code>&lt;INPUT&gt;</code> = load parameter).<br>
+          <code>B=0</code> → no signature, no arguments.
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Field C — constant ID list (variable)</div>
+        <div class="card-body">
+          First 2 bytes = <code>num_consts</code> (int16), then <code>num_consts × 2</code> bytes of int16 IDs referencing CNST.<br>
+          Only present when the PERM signature contains at least one constant-type character (<code>A S i f b s c</code>).
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Field D — argument pointer list (variable)</div>
+        <div class="card-body">
+          Exactly <code>len(signature)</code> × int16 values.<br>
+          <strong>Non-zero</strong> → relative offset: arg = <code>results[i + d]</code>.<br>
+          <strong>Zero</strong> → consume next constant ID from C.
+        </div>
+      </div>
+    </div>
+    <div>
+      <h3>Special ops (A &lt; 10)</h3>
+      <table>
+        <tr><th>A</th><th>Name</th><th>B</th><th>Meaning</th></tr>
+        <tr><td><code>2</code></td><td>&lt;INPUT&gt;</td><td><code>0</code></td><td>user tensor input</td></tr>
+        <tr><td><code>2</code></td><td>&lt;INPUT&gt;</td><td><code>1</code></td><td>parameter / weight (DATA)</td></tr>
+        <tr><td><code>2</code></td><td>&lt;INPUT&gt;</td><td><code>2</code></td><td>state (KV-cache)</td></tr>
+        <tr><td><code>2</code></td><td>&lt;INPUT&gt;</td><td><code>3</code></td><td>lifted constant</td></tr>
+        <tr><td><code>3</code></td><td>&lt;OUTPUT&gt;</td><td><code>0</code></td><td>final model output</td></tr>
+        <tr><td><code>3</code></td><td>&lt;OUTPUT&gt;</td><td><code>1</code></td><td>intermediate / subgraph</td></tr>
+        <tr><td><code>6</code></td><td>&lt;CONTROL_FLOW&gt;</td><td>—</td><td>reserved (if/else)</td></tr>
+        <tr><td><code>7</code></td><td>&lt;CONVERGENCE&gt;</td><td>threshold</td><td>MoE / ensemble merge</td></tr>
+      </table>
+      <h3 style="margin-top:14px">Arg-gathering algorithm</h3>
+      <div class="card">
+        <div class="card-body" style="font-family:var(--font-mono);font-size:11.5px;line-height:1.7">
+          sig ← PERM[B]<br>
+          c_iter ← iter(C[1:])  <span style="color:var(--color-text-tertiary)"># skip length prefix</span><br>
+          <br>
+          for each char p in sig:<br>
+          &nbsp;&nbsp;d = next(D)<br>
+          &nbsp;&nbsp;if d ≠ 0:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;arg = results[i + d]<br>
+          &nbsp;&nbsp;else:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;arg = constants[next(c_iter)]
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HEADER PANEL ===== -->
+<div class="panel" id="panel-header">
+  <h3>Binary file header (100 bytes, little-endian)</h3>
+  <div style="margin-bottom:14px">
+    <div class="section-label">Bytes 0–3: magic + version</div>
+    <div class="byte-row">
+      <div class="byte byte-fixed">4E</div><div class="byte byte-fixed">41</div><div class="byte byte-fixed">43</div><div class="byte byte-fixed">02</div>
+      <span class="byte-label">= <code>b'NAC\x02'</code></span>
+    </div>
+    <div class="section-label" style="margin-top:10px">Byte 4: flags (uint8 bitfield)</div>
+    <table style="max-width:440px">
+      <tr><th>Bit</th><th>Meaning</th><th>Values</th></tr>
+      <tr><td><code>7</code></td><td>Weights storage</td><td>1 = internal (DATA), 0 = external .safetensors</td></tr>
+      <tr><td><code>6</code></td><td>TRNG present</td><td>1 = training graph included</td></tr>
+      <tr><td><code>5–0</code></td><td>Quantization</td><td>0=none, 1=FP16, 2=INT8_TENSOR, 3=INT8_CHANNEL, 4=BLOCK_FP8</td></tr>
+    </table>
+    <div class="section-label" style="margin-top:10px">Bytes 5–11: I/O counts</div>
+    <div class="byte-row">
+      <div class="byte byte-var">uint16</div><span class="byte-label">offset 5</span>
+      <span class="byte-label" style="margin-left:6px">num_inputs</span>
+      <div class="byte byte-var" style="margin-left:14px">uint16</div><span class="byte-label">offset 7</span>
+      <span class="byte-label" style="margin-left:6px">num_outputs</span>
+      <div class="byte byte-var" style="margin-left:14px">uint8</div><span class="byte-label">offset 9</span>
+      <span class="byte-label" style="margin-left:6px">reserved (=0)</span>
+    </div>
+    <div class="section-label" style="margin-top:10px">Bytes 10–11: d_model (uint16)</div>
+    <div class="byte-row">
+      <div class="byte byte-var">uint16</div><span class="byte-label">primary model dimension, 0 if N/A</span>
+    </div>
+    <div class="section-label" style="margin-top:10px">Bytes 12–99: section offset table (11 × uint64 = 88 bytes)</div>
+    <table>
+      <tr><th>Index</th><th>Field</th><th>Section</th><th>Notes</th></tr>
+      <tr><td><code>0</code></td><td>mmap_offset</td><td>MMAP</td><td>Memory coprocessor schedule</td></tr>
+      <tr><td><code>1</code></td><td>ops_offset</td><td>OPS</td><td>Main forward graph</td></tr>
+      <tr><td><code>2</code></td><td>cmap_offset</td><td>CMAP</td><td>Op ID → name mapping</td></tr>
+      <tr><td><code>3</code></td><td>cnst_offset</td><td>CNST</td><td>Constants pool</td></tr>
+      <tr><td><code>4</code></td><td>perm_offset</td><td>PERM</td><td>Signature strings</td></tr>
+      <tr><td><code>5</code></td><td>data_offset</td><td>DATA</td><td>Parameters + optional weights</td></tr>
+      <tr><td><code>6</code></td><td>proc_offset</td><td>PROC</td><td>Tokenizer manifest (TISA)</td></tr>
+      <tr><td><code>7</code></td><td>orch_offset</td><td>ORCH</td><td>MEP orchestration bytecode</td></tr>
+      <tr><td><code>8</code></td><td>trng_offset</td><td>TRNG</td><td>Training graph (optional)</td></tr>
+      <tr><td><code>9</code></td><td>rsrc_offset</td><td>RSRC</td><td>Embedded resource files</td></tr>
+      <tr><td><code>10</code></td><td>arrs_offset</td><td>ARRS</td><td>Standalone arrays (v1.8+)</td></tr>
+    </table>
+    <div style="margin-top:8px;font-size:12px;color:var(--color-text-tertiary)">Offset 0 means section absent. Header ends at byte 100. Added in v1.8: arrs_offset pushed header from 92→100 bytes.</div>
+  </div>
+</div>
+
+<!-- ===== SIGNATURES PANEL ===== -->
+<div class="panel" id="panel-sigs">
+  <div class="nac-grid">
+    <div>
+      <h3>Signature character codes</h3>
+      <h3 style="margin-top:4px;font-size:11px">Tensor types → D[i] is a non-zero relative offset</h3>
+      <table style="margin-bottom:12px">
+        <tr><th>Char</th><th>Meaning</th></tr>
+        <tr><td><span class="sig-char sig-Q">Q</span></td><td>Query tensor (attention)</td></tr>
+        <tr><td><span class="sig-char sig-K">K</span></td><td>Key tensor (attention)</td></tr>
+        <tr><td><span class="sig-char sig-V">V</span></td><td>Value tensor (attention)</td></tr>
+        <tr><td><span class="sig-char sig-M">M</span></td><td>Mask tensor</td></tr>
+        <tr><td><span class="sig-char sig-B">B</span></td><td>Bias vector</td></tr>
+        <tr><td><span class="sig-char sig-W">W</span></td><td>Weight matrix</td></tr>
+        <tr><td><span class="sig-char sig-T">T</span></td><td>Generic tensor input</td></tr>
+        <tr><td><span class="sig-char sig-P">P</span></td><td>Parameter / persistent buffer</td></tr>
+      </table>
+      <h3 style="font-size:11px">Constant types → D[i] is 0, value fetched from C</h3>
+      <table>
+        <tr><th>Char</th><th>Meaning</th></tr>
+        <tr><td><span class="sig-char sig-A">A</span></td><td>Axis / dimension (int)</td></tr>
+        <tr><td><span class="sig-char sig-S">S</span></td><td>Shape / size (list[int])</td></tr>
+        <tr><td><span class="sig-char sig-i">i</span></td><td>integer</td></tr>
+        <tr><td><span class="sig-char sig-f">f</span></td><td>float</td></tr>
+        <tr><td><span class="sig-char sig-b">b</span></td><td>boolean</td></tr>
+        <tr><td><span class="sig-char sig-s">s</span></td><td>string</td></tr>
+        <tr><td><span class="sig-char sig-c">c</span></td><td>complex / JSON-serializable (e.g. dtype)</td></tr>
+      </table>
+    </div>
+    <div>
+      <h3>Dynamic D[i] override rule</h3>
+      <div class="card">
+        <div class="card-body">
+          Even if a signature character is a <em>constant type</em> (<code>i</code>, <code>f</code>, …), if the corresponding <code>D[i]</code> is <strong>non-zero</strong>, the runtime uses it as a relative offset to a predecessor result instead of fetching from C.<br><br>
+          This allows dynamically-computed values for arguments that are normally constants — e.g. a computed <code>dim</code> or <code>shape</code>.
+        </div>
+      </div>
+      <h3 style="margin-top:14px">MEP context slot</h3>
+      <div class="card">
+        <div class="card-title">Execution context</div>
+        <div class="card-body">
+          256 slots (<code>context[0..255]</code>), each holding any Python/numpy object.<br>
+          Slot index = 1 byte (<code>key</code>).<br>
+          <code>SRC_*</code> instructions write into context.<br>
+          <code>MODEL_RUN_STATIC</code> and others read from / write to context by key.
+        </div>
+      </div>
+      <h3 style="margin-top:14px">Example: linear layer</h3>
+      <div class="card">
+        <div class="card-body" style="font-family:var(--font-mono);font-size:11.5px">
+          Signature: <code>WBT</code><br><br>
+          D = [−12, −5, −1]<br><br>
+          arg[0] = results[i−12]  <span style="color:var(--color-text-tertiary)"> ← W</span><br>
+          arg[1] = results[i−5]   <span style="color:var(--color-text-tertiary)"> ← B</span><br>
+          arg[2] = results[i−1]   <span style="color:var(--color-text-tertiary)"> ← T (input)</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLOW PANEL ===== -->
+<div class="panel" id="panel-flow">
+  <div class="nac-grid">
+    <div>
+      <h3>Runtime init sequence</h3>
+      <div class="card"><div class="card-title"><span style="background:#E6F1FB;color:#042C53;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">1</span> Read header</div><div class="card-body">Magic, version, flags byte, I/O counts, 11 section offsets.</div></div>
+      <div class="card"><div class="card-title"><span style="background:#E6F1FB;color:#042C53;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">2</span> Load metadata</div><div class="card-body">CMAP → <code>id_to_canonical</code>. PERM → <code>permutations</code>. CNST → <code>constants</code>. Standard NAC ops pre-populated.</div></div>
+      <div class="card"><div class="card-title"><span style="background:#E6F1FB;color:#042C53;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">3</span> Load parameters</div><div class="card-body">External: DATA Block 1 (ID→name) + .safetensors by name.<br>Internal: DATA Block 3 — binary metadata → dtype/shape/quant, then raw bytes.</div></div>
+      <div class="card"><div class="card-title"><span style="background:#E6F1FB;color:#042C53;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">4</span> Dequantize</div><div class="card-body">Convert quantized weights → float32 once at load time.</div></div>
+      <div class="card"><div class="card-title"><span style="background:#E6F1FB;color:#042C53;width:20px;height:20px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600">5</span> Init states</div><div class="card-body">Allocate KV-cache / state buffers for every <code>&lt;INPUT B=2&gt;</code>.</div></div>
+    </div>
+    <div>
+      <h3>MEP execution flow</h3>
+      <div class="card"><div class="card-title">NACmodels_test.py entry point</div><div class="card-body">
+        <code>run_nac_model(nac_path, exec_mode, …)</code><br><br>
+        1. Optional <strong>permanent rewrite</strong> via <code>MEPPatcher.rewrite_constant_in_nac</code> (writes to file)<br>
+        2. <code>NacRuntime(nac_path)</code> — probe to read ORCH section<br>
+        3. Optional <strong>in-memory patch</strong> via <code>MEPPatcher.patch_src_constant_value</code><br>
+        4. <code>MEPInterpreter(bytecode, constants, …).run()</code>
+      </div></div>
+      <div class="card"><div class="card-title">MEPInterpreter.run() loop</div><div class="card-body" style="font-family:var(--font-mono);font-size:11.5px;line-height:1.7">
+        while ip &lt; len(plan):<br>
+        &nbsp;&nbsp;flag = plan[ip]; ip += 1<br>
+        &nbsp;&nbsp;handler = handlers[flag]<br>
+        &nbsp;&nbsp;handler()  <span style="color:var(--color-text-tertiary)"># mutates context[]</span>
+      </div></div>
+      <div class="card"><div class="card-title">MODEL_TRAIN_STEP (0x82) layout</div><div class="card-body">
+        <div class="pill-row">
+          <span class="pill">flag(1)</span><span class="pill">model_id(1)</span><span class="pill">loss_type(1)</span><span class="pill">count_in(1)</span><span class="pill">in_keys(N)</span><span class="pill">target_count(1)</span><span class="pill">target_keys(M)</span><span class="pill">out_loss_key(1)</span><span class="pill">lr_key(1)</span><span class="pill">logits_key(1)</span><span class="pill">head_weight_name_id(2)</span><span class="pill">head_bias_name_id(2)</span>
+        </div>
+        <div style="margin-top:8px;font-size:12px;color:var(--color-text-secondary)">Total: <code>12 + count_in + target_count</code> bytes. loss_type: 0=CrossEntropy, 1=MSE.</div>
+      </div></div>
+      <div class="card"><div class="card-title">Neuroplasticity / self-modifying</div><div class="card-body">
+        When training target exceeds current output dimension, the runtime dynamically expands the final layer tensors (weight + bias), recalculates DATA section offsets, and surgically overwrites the <code>.nac</code> file in-place.
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const OPCODES = [
+  {flag:'0x01',mn:'SRC_CMD_ARG',group:'data',desc:'Get a command-line argument',params:'out_key(1), arg_idx(1)',bytes:3},
+  {flag:'0x02',mn:'SRC_USER_PROMPT',group:'data',desc:'Prompt user for input (str/int/float)',params:'out_key(1), data_type(1), prompt_const_id(2)',bytes:5},
+  {flag:'0x03',mn:'SRC_FILE_CONTENT',group:'data',desc:'Read content from a file (text/binary)',params:'out_key(1), path_key(1), read_mode(1)',bytes:4},
+  {flag:'0x04',mn:'SRC_CONSTANT',group:'data',desc:'Load predefined constant into context',params:'out_key(1), const_id(2)',bytes:4},
+  {flag:'0x05',mn:'SRC_EXEC_MODE',group:'data',desc:'Load current exec_mode string into context',params:'out_key(1)',bytes:2},
+  {flag:'0x10',mn:'RES_LOAD_MODEL',group:'res',desc:'Load a NacRuntime model from path',params:'model_id(1), path_const_id(2)',bytes:4},
+  {flag:'0x11',mn:'RES_LOAD_DATAFILE',group:'res',desc:'Load JSON or TXT Lines file',params:'out_key(1), file_type(1), path_const_id(2)',bytes:5},
+  {flag:'0x12',mn:'RES_LOAD_EXTERN',group:'res',desc:'Load external component (tokenizer, scheduler)',params:'out_key(1), res_type(1), resource_id(2)',bytes:5},
+  {flag:'0x13',mn:'RES_LOAD_DYNAMIC',group:'res',desc:'Load dynamic file (e.g. ImageNet preprocess, file_type=3)',params:'out_key(1), path_key(1), file_type(1)',bytes:4},
+  {flag:'0x14',mn:'RES_LOAD_ARRAY',group:'res',desc:'Bridge to NAC ARRS — load precomputed array by name',params:'out_key(1), name_const_id(2)',bytes:4},
+  {flag:'0x18',mn:'EXEC_CTL',group:'res',desc:'Set execution env (DEVICE, PRECISION)',params:'ctl_type(1), val_const_id(2)',bytes:4},
+  {flag:'0x1F',mn:'RES_UNLOAD',group:'res',desc:'Free model or context object memory',params:'res_type(1), id_or_key(1)',bytes:3},
+  {flag:'0x20',mn:'PREPROC_ENCODE',group:'prep',desc:'Apply encoder (e.g. tokenizer) to data',params:'proc_key(1), in_key(1), out_key(1)',bytes:4},
+  {flag:'0x21',mn:'PREPROC_DECODE',group:'prep',desc:'Apply decoder to data',params:'proc_key(1), in_key(1), out_key(1)',bytes:4},
+  {flag:'0x22',mn:'PREPROC_GET_ID',group:'prep',desc:'Get special ID (e.g. <eos>) from preprocessor',params:'proc_key(1), item_const_id(2), out_key(1)',bytes:5},
+  {flag:'0x2A',mn:'STRING_FORMAT',group:'prep',desc:'Create formatted string (Python .format style)',params:'out_key(1), format_const_id(2), count(1), in_keys…',bytes:-1},
+  {flag:'0x30',mn:'TENSOR_CREATE',group:'tensor',desc:'Create tensor: from_py / arange / ones / zeros',params:'out_key(1), dtype(1), creation_type(1), …params',bytes:5},
+  {flag:'0x31',mn:'TENSOR_RANDOM',group:'tensor',desc:'Create random tensor (Gaussian/Uniform)',params:'out_key(1), dtype(1), dist_type(1), shape_key(1), seed_key(1)',bytes:6},
+  {flag:'0x38',mn:'TENSOR_MANIPULATE',group:'tensor',desc:'reshape / pad / slice / expand_dims',params:'op_type(1), out_key(1), in_key(1), …',bytes:-1},
+  {flag:'0x39',mn:'TENSOR_COMBINE',group:'tensor',desc:'concat / stack tensors',params:'op_type(1), out_key(1), count(1), in_keys…, axis_key(1)',bytes:-1},
+  {flag:'0x3A',mn:'TENSOR_INFO',group:'tensor',desc:'Get tensor metadata: shape / dim / to_py',params:'op_type(1), out_key(1), in_key(1), [dim_idx_key(1)]',bytes:-1},
+  {flag:'0x3B',mn:'TENSOR_EXTRACT',group:'tensor',desc:'Extract element or slice by index',params:'out_key(1), in_tensor_key(1), in_idx_key(1)',bytes:4},
+  {flag:'0x50',mn:'EXTERN_CALL_FUNC',group:'sys',desc:'Call external Python function',params:'func_name_const_id(2), count_in(1), in…, count_out(1), out…',bytes:-1},
+  {flag:'0x51',mn:'EXTERN_CALL_METHOD',group:'sys',desc:'Call method on external object (e.g. scheduler.step)',params:'obj_key(1), method_name_const_id(2), count_in(1), in…, count_out(1), out…',bytes:-1},
+  {flag:'0x59',mn:'SYS_COPY',group:'sys',desc:'Copy object within context',params:'out_key(1), in_key(1)',bytes:3},
+  {flag:'0x5F',mn:'SYS_DEBUG_PRINT',group:'sys',desc:'Print context value for debugging',params:'key(1), msg_const_id(2)',bytes:4},
+  {flag:'0x60',mn:'MATH_UNARY',group:'math',desc:'softmax / sqrt / abs / neg / exp / reciprocal',params:'op_type(1), out_key(1), in_key(1)',bytes:4},
+  {flag:'0x61',mn:'MATH_BINARY',group:'math',desc:'add / sub / mul / div / pow / max_elem / min_elem',params:'op_type(1), out_key(1), in_key1(1), in_key2(1)',bytes:5},
+  {flag:'0x62',mn:'MATH_AGGREGATE',group:'math',desc:'argmax / argmin aggregation',params:'op_type(1), out_key(1), in_key(1)',bytes:4},
+  {flag:'0x68',mn:'LOGIC_COMPARE',group:'math',desc:'eq / neq / gt / lt — result is bool',params:'op_type(1), out_key(1), in_key1(1), in_key2(1)',bytes:5},
+  {flag:'0x70',mn:'ANALYSIS_TOP_K',group:'math',desc:'Find top-K values and indices',params:'in_key(1), k(1), out_indices_key(1), out_vals_key(1)',bytes:5},
+  {flag:'0x71',mn:'ANALYSIS_SAMPLE',group:'math',desc:'Sample ID from logits (temperature + top-k)',params:'logits_key(1), temp_key(1), topk_key(1), out_key(1)',bytes:5},
+  {flag:'0x80',mn:'MODEL_RUN_STATIC',group:'model',desc:'Execute model with fixed I/O contract',params:'model_id(1), count_in(1), in_keys…, count_out(1), out_keys…',bytes:-1},
+  {flag:'0x81',mn:'MODEL_RUN_DYNAMIC',group:'model',desc:'Execute model with dynamic I/O → result dict',params:'model_id(1), count_in(1), in_keys…, out_dict_key(1)',bytes:-1},
+  {flag:'0x82',mn:'MODEL_TRAIN_STEP',group:'model',desc:'On-device training: forward + loss + backward + SGD update',params:'model_id(1), loss_type(1), count_in(1), in_keys…, target_count(1), target_keys…, out_loss_key(1), lr_key(1), logits_key(1), weight_name_id(2), bias_name_id(2)',bytes:-1},
+  {flag:'0x83',mn:'MODEL_ZERO_GRAD',group:'model',desc:'Zero gradients before training step',params:'model_id(1)',bytes:2},
+  {flag:'0x85',mn:'MODEL_SAVE_WEIGHTS',group:'model',desc:'Save current model weights (in-place .nac or .safetensors)',params:'model_id(1), path_key(1), save_type(1)',bytes:4},
+  {flag:'0xA0',mn:'FLOW_LOOP_START',group:'flow',desc:'Begin counted loop; decrements context[counter_key]',params:'counter_key(1)',bytes:2},
+  {flag:'0xA1',mn:'FLOW_LOOP_END',group:'flow',desc:'Decrement counter, jump back if > 0',params:'jump_offset(2)',bytes:3},
+  {flag:'0xA8',mn:'FLOW_BRANCH_IF',group:'flow',desc:'Jump by offset if context[cond_key] is True',params:'cond_key(1), jump_offset(2)',bytes:4},
+  {flag:'0xA9',mn:'FLOW_BREAK_LOOP_IF',group:'flow',desc:'Exit current loop if condition is True',params:'cond_key(1), jump_offset(2)',bytes:4},
+  {flag:'0xAF',mn:'FLOW_HALT',group:'flow',desc:'(legacy 0xAF) immediately terminate',params:'—',bytes:1},
+  {flag:'0xE0',mn:'SERIALIZE_OBJECT',group:'ser',desc:'Serialize to bytes/string: UTF8(0) JSON(1) PNG(2) WAV(3) RAW(4)',params:'out_key(1), in_key(1), format_type(1)',bytes:4},
+  {flag:'0xE1',mn:'DESERIALIZE_OBJECT',group:'ser',desc:'Reverse of SERIALIZE_OBJECT',params:'out_key(1), in_key(1), format_type(1)',bytes:4},
+  {flag:'0xF0',mn:'IO_WRITE',group:'io',desc:'Write to STDOUT(0) / STDERR(1) / FILE(2)',params:'in_key(1), dest_type(1), dest_key(1), write_mode(1)',bytes:5},
+  {flag:'0xFE',mn:'EXEC_RETURN',group:'io',desc:'Return values from context keys to caller',params:'count(1), key_1…N',bytes:-1},
+  {flag:'0xFF',mn:'EXEC_HALT',group:'io',desc:'Unconditionally stop execution',params:'—',bytes:1},
+];
+
+const GROUP_LABELS = {
+  data:'Data sources',res:'Resources',prep:'Preprocessing',
+  tensor:'Tensor ops',sys:'System/utility',math:'Math & logic',
+  model:'Model execution',flow:'Flow control',ser:'Serialization',io:'I/O & termination'
+};
+const GROUP_BADGE = {
+  data:'badge-data',res:'badge-res',prep:'badge-prep',tensor:'badge-tensor',
+  sys:'badge-sys',math:'badge-math',model:'badge-model',flow:'badge-flow',
+  ser:'badge-ser',io:'badge-io'
+};
+
+let activeGroup = 'all';
+
+function buildOpcodeTable(filter='', group='all') {
+  const ops = OPCODES.filter(o => {
+    const gok = group === 'all' || o.group === group;
+    const q = filter.toLowerCase();
+    const tok = q ? (o.flag+o.mn+o.desc+o.group).toLowerCase().includes(q) : true;
+    return gok && tok;
+  });
+  document.getElementById('op-count').textContent = `${ops.length} of ${OPCODES.length}`;
+  if (!ops.length) {
+    document.getElementById('op-table-wrap').innerHTML = '<div class="empty">No opcodes match.</div>';
+    return;
+  }
+  let html = '<table><tr><th>Flag</th><th>Mnemonic</th><th>Group</th><th>Bytes</th><th style="min-width:200px">Params</th><th>Description</th></tr>';
+  for (const o of ops) {
+    const bc = o.bytes === -1 ? '<span style="color:var(--color-text-tertiary)">var</span>' : `<code>${o.bytes}</code>`;
+    html += `<tr>
+      <td><code>${o.flag}</code></td>
+      <td><code style="font-size:11.5px">${o.mn}</code></td>
+      <td><span class="badge ${GROUP_BADGE[o.group]}">${GROUP_LABELS[o.group]}</span></td>
+      <td style="text-align:center">${bc}</td>
+      <td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">${o.params}</td>
+      <td style="font-size:12.5px">${o.desc}</td>
+    </tr>`;
+  }
+  html += '</table>';
+  document.getElementById('op-table-wrap').innerHTML = html;
+}
+
+function buildFilters() {
+  const container = document.getElementById('op-filters');
+  const groups = ['all', ...Object.keys(GROUP_LABELS)];
+  container.innerHTML = groups.map(g => {
+    const label = g === 'all' ? 'All' : GROUP_LABELS[g];
+    return `<button class="filter-btn${g==='all'?' on':''}" data-g="${g}">${label}</button>`;
+  }).join('');
+  container.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('on'));
+      btn.classList.add('on');
+      activeGroup = btn.dataset.g;
+      buildOpcodeTable(document.getElementById('opcode-search').value, activeGroup);
+    });
+  });
+}
+
+buildFilters();
+buildOpcodeTable('', 'all');
+document.getElementById('opcode-search').addEventListener('input', e => buildOpcodeTable(e.target.value, activeGroup));
+
+// Tab switching
+document.getElementById('tabs').querySelectorAll('.tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+  });
+});
+</script>
