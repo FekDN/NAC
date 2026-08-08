@@ -1,6 +1,6 @@
 # NAC Inspection Tools
 
-Three utilities for examining compiled `.nac` model files.
+Five utilities for examining compiled `.nac` model files.
 
 ---
 
@@ -120,6 +120,52 @@ Default URL: **http://127.0.0.1:5050**
 
 ---
 
+## NAC_miner.py — Pattern & Motif Discovery
+
+Performs topological analysis ("comparative genomics") on the `.nac` computation graph. It systematically mines the binary file to extract fundamental building blocks, skip-connections, and repeating subgraphs from both the Inference (OPS) and Training (TRNG) graphs.
+
+```bash
+python NAC_miner.py <model.nac>
+```
+
+**Output Levels:**
+- **Level 1 (Linear N-Grams):** Frequent sequential operations.
+- **Level 2 (Strict Closed Chains):** Diamonds and skip-connections with junction indexing.
+- **Level 3 (Compressed Macro-Blocks):** Hierarchical view of the graph.
+- **Level 4 (Maximal Exact Topology):** Extracts the largest, non-overlapping repeating subgraphs (e.g., full Transformer layers or ResNet blocks). It isolates constants (e.g., `layer_norm([768])`), parallel branches (e.g., `3 * (linear -> view -> transpose)`), and inter-block connections (`[inX]`, `[outX]`).
+- **Level 5 (Training Graph Subgraphs):** If a TRNG section exists, analyzes the backward pass. Features cross-graph tags (e.g., `[train1]`) linking saved forward activations to their backward gradient consumers.
+
+**Dependencies:** `NAC_kernels.py` (optional but highly recommended)
+
+---
+
+## NAC_pattern_graph.py — Interactive Pattern Visualizer
+
+A companion tool for `NAC_miner.py`. It runs a local web server to visually render the complex subgraphs (Level 4 and 5) mined from the model into an interactive, left-to-right Directed Acyclic Graph (DAG). 
+
+```bash
+python NAC_pattern_graph.py
+```
+
+Default URL: **http://127.0.0.1:5051**
+
+**Workflow:**
+1. Run `NAC_miner.py` in your terminal.
+2. Copy a complete block from the **Level 4** or **Level 5** output (including the header, e.g., `[12 TIMES] Maximal Repeating Subgraph: ...`).
+3. Paste it into the textarea in the web UI.
+4. Click **"Render Graph"**.
+
+**Key Features:**
+- **Fold / Unfold:** By default, it displays the single folded architectural block with its exposed inputs/outputs. Clicking "Unfold: ON" clones the block `N TIMES` and physically stitches the pipeline together, connecting `[outX]` ports of one block to the `[inX]` ports of the next via dashed red lines.
+- **Constant & Tag Extraction:** Renders constants `([768])` and cross-graph tags `[trainX]` directly onto the nodes.
+- **Physics Engine:** Nodes can be pinned by dragging them. Double-click a pinned node to release it.
+- **Untangle:** Blasts nodes apart with a strong repulsive force to resolve overlaps.
+- **Reset Layout:** Instantly recalculates the strict left-to-right topological layout.
+
+**Dependencies:** `flask` (`pip install flask`)
+
+---
+
 ## Common Notes
 
-All three tools work on any `.nac` file regardless of whether weights are stored internally or in an external `.safetensors` file. `NAC_kernels.py` is optional but recommended — without it, standard NAC operation IDs will not be resolved to their canonical names.
+All inspection tools work on any `.nac` file regardless of whether weights are stored internally or in an external `.safetensors` file. `NAC_kernels.py` is optional but recommended — without it, standard NAC operation IDs will not be resolved to their canonical string names.
